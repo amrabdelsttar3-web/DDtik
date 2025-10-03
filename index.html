@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ddtik - Download TikTok Videos Without Watermark</title>
+    <meta name="description" content="Download TikTok videos in high quality without watermark for free. Fast, secure, and easy to use.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">ddtik</h1>
+            <p class="tagline">Download TikTok Videos Without Watermark</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="download-section">
+                <h2>Download TikTok Videos for Free</h2>
+                <p class="description">Paste the video link and get a watermark-free copy</p>
+                
+                <div class="input-container">
+                    <input 
+                        type="url" 
+                        id="videoUrl" 
+                        placeholder="Paste TikTok video link here..."
+                        autocomplete="off"
+                    >
+                    <button id="downloadBtn" class="download-btn" disabled>
+                        <span class="btn-text">Download</span>
+                        <span class="btn-loading" style="display: none;">
+                            <span class="spinner"></span>
+                            Downloading...
+                        </span>
+                    </button>
+                </div>
+
+                <div id="errorMessage" class="message error-message" style="display: none;"></div>
+                <div id="successMessage" class="message success-message" style="display: none;"></div>
+
+                <div id="videoPreview" class="video-preview" style="display: none;">
+                    <div class="preview-content">
+                        <img id="videoThumbnail" src="" alt="Video Preview">
+                        <div class="video-info">
+                            <h3 id="videoTitle"></h3>
+                            <p id="videoAuthor"></p>
+                            <p id="videoMusic" class="video-music"></p>
+                            <div class="video-stats">
+                                <span id="videoDuration" class="stat-item">
+                                    <i class="icon-clock"></i>
+                                    <span class="stat-value"></span>
+                                </span>
+                                <span id="videoViews" class="stat-item">
+                                    <i class="icon-eye"></i>
+                                    <span class="stat-value"></span>
+                                </span>
+                                <span id="videoLikes" class="stat-item">
+                                    <i class="icon-heart"></i>
+                                    <span class="stat-value"></span>
+                                </span>
+                                <span id="videoComments" class="stat-item">
+                                    <i class="icon-message"></i>
+                                    <span class="stat-value"></span>
+                                </span>
+                                <span id="videoShares" class="stat-item">
+                                    <i class="icon-share"></i>
+                                    <span class="stat-value"></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="progressContainer" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <span id="progressText" class="progress-text">0%</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works">
+        <div class="container">
+            <h2>How It Works</h2>
+            <p class="section-description">Download TikTok content in just 3 simple steps</p>
+            
+            <div class="steps-container">
+                <div class="step">
+                    <div class="step-icon" data-step="1">
+                        <svg class="icon-link" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                    </div>
+                    <div class="step-number">01</div>
+                    <h3>Enter the Link</h3>
+                    <p>Copy and paste your TikTok video, reel, or story URL into the input field above</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-icon" data-step="2">
+                        <svg class="icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7,10 12,15 17,10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                    </div>
+                    <div class="step-number">02</div>
+                    <h3>Click Download</h3>
+                    <p>Choose your preferred quality and format, then click the download button to process</p>
+                </div>
+
+                <div class="step">
+                    <div class="step-icon" data-step="3">
+                        <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <polygon points="5,3 19,12 5,21"></polygon>
+                        </svg>
+                    </div>
+                    <div class="step-number">03</div>
+                    <h3>Enjoy the Video</h3>
+                    <p>Your download will start automatically. Save it to your device and enjoy offline viewing</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature">
+                    <div class="feature-icon">
+                        <svg class="icon-speed" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12,6 12,12 16,14"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Fast Downloads</h3>
+                    <p>Lightning-fast video processing with optimized servers</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <svg class="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your downloads are private and secure. No data stored</p>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">
+                        <svg class="icon-mobile" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                        </svg>
+                    </div>
+                    <h3>Mobile Friendly</h3>
+                    <p>Works perfectly on all devices and screen sizes</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq">
+        <div class="container">
+            <h2>Frequently Asked Questions</h2>
+            
+            <div class="faq-container">
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Can I download TikTok videos for free?</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes! Our service is completely free. You can download unlimited TikTok videos without any charges or registration required.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>How do I download someone's video on TikTok?</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Simply copy the TikTok video link, paste it into our input field, and click download. The video will be processed and downloaded without the watermark.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>What operating systems do you support?</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Our service works on all operating systems including Windows, macOS, Linux, Android, and iOS. It's web-based, so you just need a browser.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Will someone know if I download their TikTok video?</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>No, downloading videos through our service is completely anonymous. The original creator won't be notified about the download.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Can I also save someone else's photo from TikTok (not the profile picture)?</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Currently, our service focuses on video downloads. For photos and images from TikTok posts, you may need to use other specialized tools.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <h3>Am I anonymous on ddtik?</h3>
+                        <span class="faq-toggle">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes, your privacy is our priority. We don't store any personal information, download history, or track your activity. All downloads are completely anonymous.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 ddtik. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

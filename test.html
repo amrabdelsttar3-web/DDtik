@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار TikTok Downloader</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>اختبار TikTok Video Downloader</h1>
+        
+        <div class="download-section">
+            <div class="input-group">
+                <input type="url" id="videoUrl" placeholder="أدخل رابط TikTok هنا..." 
+                       value="https://www.tiktok.com/@x.t33/video/7542964102679874824?is_from_webapp=1&sender_device=pc">
+                <button id="downloadBtn" class="download-btn">
+                    <span class="btn-text">تحميل الفيديو</span>
+                    <div class="btn-loader" style="display: none;"></div>
+                </button>
+            </div>
+        </div>
+
+        <div id="errorMessage" class="message error-message" style="display: none;"></div>
+        <div id="successMessage" class="message success-message" style="display: none;"></div>
+
+        <div id="videoPreview" class="video-preview" style="display: none;">
+            <div class="preview-content">
+                <img id="videoThumbnail" src="" alt="Video Preview">
+                <div class="video-info">
+                    <h3 id="videoTitle"></h3>
+                    <p id="videoAuthor"></p>
+                    <p id="videoMusic" class="video-music"></p>
+                    <div class="video-stats">
+                        <span id="videoDuration" class="stat-item">
+                            <i class="icon-clock"></i>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoViews" class="stat-item">
+                            <i class="icon-eye"></i>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoLikes" class="stat-item">
+                            <i class="icon-heart"></i>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoComments" class="stat-item">
+                            <i class="icon-message"></i>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoShares" class="stat-item">
+                            <i class="icon-share"></i>
+                            <span class="stat-value"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="progressContainer" class="progress-container" style="display: none;">
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <span id="progressText" class="progress-text">0%</span>
+        </div>
+
+        <div class="test-section">
+            <h2>اختبار البيانات</h2>
+            <button id="testApiBtn" class="download-btn">اختبار API</button>
+            <button id="testPreviewBtn" class="download-btn">اختبار المعاينة</button>
+        </div>
+    </div>
+
+    <script>
+        // Test data
+        const testVideoData = {
+            title: "فيديو تيك توك رائع",
+            author: "@x.t33",
+            thumbnail: "https://via.placeholder.com/300x400/3b82f6/ffffff?text=TikTok+Video",
+            downloadUrl: "#",
+            duration: "30s",
+            views: "1.2M",
+            likes: "150K",
+            comments: "5.2K",
+            shares: "2.1K",
+            music: "الموسيقى الأصلية - x.t33"
+        };
+
+        // Test preview function
+        function showVideoPreview(videoData) {
+            const videoPreview = document.getElementById('videoPreview');
+            const thumbnail = document.getElementById('videoThumbnail');
+            const title = document.getElementById('videoTitle');
+            const author = document.getElementById('videoAuthor');
+            const music = document.getElementById('videoMusic');
+            const duration = document.getElementById('videoDuration');
+            const views = document.getElementById('videoViews');
+            const likes = document.getElementById('videoLikes');
+            const comments = document.getElementById('videoComments');
+            const shares = document.getElementById('videoShares');
+
+            // Set video data
+            if (thumbnail && videoData.thumbnail) {
+                thumbnail.src = videoData.thumbnail;
+                thumbnail.alt = videoData.title || 'Video Preview';
+            }
+            
+            if (title) title.textContent = videoData.title || 'فيديو تيك توك';
+            if (author) author.textContent = videoData.author || '@username';
+            if (music) music.textContent = videoData.music ? `🎵 ${videoData.music}` : '';
+            
+            // Set stats with values
+            if (duration) {
+                const durationValue = duration.querySelector('.stat-value');
+                if (durationValue) durationValue.textContent = videoData.duration || '15s';
+            }
+            
+            if (views) {
+                const viewsValue = views.querySelector('.stat-value');
+                if (viewsValue) viewsValue.textContent = videoData.views || '1M';
+            }
+            
+            if (likes) {
+                const likesValue = likes.querySelector('.stat-value');
+                if (likesValue) likesValue.textContent = videoData.likes || '100K';
+            }
+            
+            if (comments) {
+                const commentsValue = comments.querySelector('.stat-value');
+                if (commentsValue) commentsValue.textContent = videoData.comments || '5K';
+            }
+            
+            if (shares) {
+                const sharesValue = shares.querySelector('.stat-value');
+                if (sharesValue) sharesValue.textContent = videoData.shares || '2K';
+            }
+
+            // Show preview with animation
+            if (videoPreview) {
+                videoPreview.style.display = 'block';
+                videoPreview.classList.add('fade-in');
+            }
+        }
+
+        // Test buttons
+        document.getElementById('testPreviewBtn').addEventListener('click', () => {
+            showVideoPreview(testVideoData);
+        });
+
+        document.getElementById('testApiBtn').addEventListener('click', async () => {
+            const url = document.getElementById('videoUrl').value;
+            console.log('Testing with URL:', url);
+            
+            // Simulate API call
+            try {
+                const response = await fetch('/api/video-info', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+                
+                const result = await response.json();
+                console.log('API Response:', result);
+                
+                if (result.success) {
+                    showVideoPreview(result.data);
+                } else {
+                    alert('خطأ: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('خطأ في الاتصال بالخادم');
+            }
+        });
+    </script>
+</body>
+</html>

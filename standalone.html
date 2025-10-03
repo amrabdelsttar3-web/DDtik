@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحميل فيديوهات تيك توك - نسخة مستقلة</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .api-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+            text-align: center;
+        }
+        .demo-section {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .demo-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .demo-button:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div class="main">
+        <div class="card">
+            <h1>🎵 تحميل فيديوهات تيك توك</h1>
+            <p class="subtitle">حمل فيديوهاتك المفضلة من تيك توك بجودة عالية وبدون علامة مائية</p>
+            
+            <div class="api-note">
+                <strong>ملاحظة:</strong> هذه النسخة المستقلة تعمل بدون خادم. لاستخدام API الحقيقي، يجب تثبيت Node.js أولاً.
+            </div>
+
+            <div class="input-container">
+                <input type="url" id="videoUrl" placeholder="الصق رابط فيديو تيك توك هنا..." autocomplete="off">
+                <button id="downloadBtn" disabled>
+                    <span class="btn-text">📥 تحميل الفيديو</span>
+                    <span class="btn-loading" style="display: none;">
+                        <span class="loading-spinner"></span>
+                        جاري التحميل...
+                    </span>
+                </button>
+            </div>
+
+            <div class="demo-section">
+                <h3>🧪 اختبار الواجهة</h3>
+                <p>يمكنك اختبار شكل الموقع باستخدام بيانات تجريبية:</p>
+                <button class="demo-button" onclick="testVideoPreview()">عرض معاينة تجريبية</button>
+                <button class="demo-button" onclick="testSuccessMessage()">عرض رسالة نجاح</button>
+                <button class="demo-button" onclick="testErrorMessage()">عرض رسالة خطأ</button>
+                <button class="demo-button" onclick="clearAll()">مسح الكل</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="messageContainer" class="message-container">
+                <div id="successMessage" class="message success-message">
+                    <span class="message-icon">✅</span>
+                    <span class="message-text"></span>
+                </div>
+                <div id="errorMessage" class="message error-message">
+                    <span class="message-icon">❌</span>
+                    <span class="message-text"></span>
+                </div>
+            </div>
+
+            <!-- Video Preview -->
+            <div id="videoPreview" class="video-preview">
+                <div class="video-thumbnail">
+                    <img id="videoThumbnailImg" src="" alt="Video Thumbnail">
+                    <div class="play-overlay">
+                        <div class="play-button">▶</div>
+                    </div>
+                </div>
+                <div class="video-info">
+                    <h3 id="videoTitle" class="video-title"></h3>
+                    <p id="videoAuthor" class="video-author"></p>
+                    <p id="videoMusic" class="video-music"></p>
+                    <div class="video-stats">
+                        <span id="videoDuration" class="stat-item">
+                            <span class="icon-clock">⏱️</span>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoViews" class="stat-item">
+                            <span class="icon-eye">👁️</span>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoLikes" class="stat-item">
+                            <span class="icon-heart">❤️</span>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoComments" class="stat-item">
+                            <span class="icon-message">💬</span>
+                            <span class="stat-value"></span>
+                        </span>
+                        <span id="videoShares" class="stat-item">
+                            <span class="icon-share">📤</span>
+                            <span class="stat-value"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">جاري التحضير...</div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">🚀</span>
+                    <span>سرعة عالية</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🎯</span>
+                    <span>جودة أصلية</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🔒</span>
+                    <span>آمن ومجاني</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">📱</span>
+                    <span>يعمل على جميع الأجهزة</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let isDownloading = false;
+        let videoUrlInput, downloadBtn, messageContainer, successMessage, errorMessage;
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeElements();
+            setupEventListeners();
+        });
+
+        // Initialize DOM elements
+        function initializeElements() {
+            videoUrlInput = document.getElementById('videoUrl');
+            downloadBtn = document.getElementById('downloadBtn');
+            messageContainer = document.getElementById('messageContainer');
+            successMessage = document.getElementById('successMessage');
+            errorMessage = document.getElementById('errorMessage');
+
+            if (!videoUrlInput || !downloadBtn) {
+                console.error('Required elements not found');
+                return;
+            }
+
+            downloadBtn.disabled = true;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            if (videoUrlInput) {
+                videoUrlInput.addEventListener('input', handleUrlInput);
+                videoUrlInput.addEventListener('paste', handlePaste);
+                videoUrlInput.addEventListener('keypress', handleKeyPress);
+            }
+
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', handleDownload);
+            }
+        }
+
+        // URL validation
+        function isValidTikTokUrl(url) {
+            const tiktokPatterns = [
+                /^https?:\/\/(www\.)?tiktok\.com\/@[\w.-]+\/video\/\d+/,
+                /^https?:\/\/vm\.tiktok\.com\/[\w\d]+/,
+                /^https?:\/\/vt\.tiktok\.com\/[\w\d]+/,
+                /^https?:\/\/m\.tiktok\.com\/v\/\d+/,
+                /^https?:\/\/(www\.)?tiktok\.com\/t\/[\w\d]+/
+            ];
+            return tiktokPatterns.some(pattern => pattern.test(url));
+        }
+
+        // Handle URL input
+        function handleUrlInput() {
+            const url = videoUrlInput.value.trim();
+            downloadBtn.disabled = !isValidTikTokUrl(url) || isDownloading;
+        }
+
+        // Handle paste
+        function handlePaste(e) {
+            setTimeout(() => {
+                handleUrlInput();
+            }, 10);
+        }
+
+        // Handle key press
+        function handleKeyPress(e) {
+            if (e.key === 'Enter' && !downloadBtn.disabled) {
+                handleDownload();
+            }
+        }
+
+        // Handle download
+        async function handleDownload() {
+            const url = videoUrlInput.value.trim();
+            
+            if (!isValidTikTokUrl(url) || isDownloading) {
+                return;
+            }
+
+            isDownloading = true;
+            downloadBtn.disabled = true;
+
+            hideMessages();
+            hideVideoPreview();
+
+            const btnText = downloadBtn.querySelector('.btn-text');
+            const btnLoading = downloadBtn.querySelector('.btn-loading');
+
+            if (btnText) btnText.style.display = 'none';
+            if (btnLoading) btnLoading.style.display = 'inline-flex';
+
+            try {
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                showError('لاستخدام هذه الخدمة، يجب تثبيت Node.js وتشغيل الخادم المحلي. راجع ملف README.md للتعليمات.');
+                
+            } catch (error) {
+                console.error('Download error:', error);
+                showError(error.message || 'حدث خطأ أثناء التحميل.');
+            } finally {
+                isDownloading = false;
+                downloadBtn.disabled = false;
+
+                if (btnText) btnText.style.display = 'inline';
+                if (btnLoading) btnLoading.style.display = 'none';
+
+                handleUrlInput();
+            }
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            hideMessages();
+            if (successMessage) {
+                const messageText = successMessage.querySelector('.message-text');
+                if (messageText) {
+                    messageText.textContent = message;
+                }
+                successMessage.style.display = 'flex';
+                successMessage.style.opacity = '0';
+                successMessage.style.transform = 'translateY(-10px)';
+                
+                setTimeout(() => {
+                    successMessage.style.transition = 'all 0.3s ease';
+                    successMessage.style.opacity = '1';
+                    successMessage.style.transform = 'translateY(0)';
+                }, 10);
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            hideMessages();
+            if (errorMessage) {
+                const messageText = errorMessage.querySelector('.message-text');
+                if (messageText) {
+                    messageText.textContent = message;
+                }
+                errorMessage.style.display = 'flex';
+                errorMessage.style.opacity = '0';
+                errorMessage.style.transform = 'translateY(-10px)';
+                
+                setTimeout(() => {
+                    errorMessage.style.transition = 'all 0.3s ease';
+                    errorMessage.style.opacity = '1';
+                    errorMessage.style.transform = 'translateY(0)';
+                }, 10);
+            }
+        }
+
+        // Hide messages
+        function hideMessages() {
+            if (successMessage) {
+                successMessage.style.display = 'none';
+            }
+            if (errorMessage) {
+                errorMessage.style.display = 'none';
+            }
+        }
+
+        // Show video preview
+        function showVideoPreview(videoData) {
+            const videoPreview = document.getElementById('videoPreview');
+            if (!videoPreview) return;
+
+            // Populate video data
+            const elements = {
+                videoThumbnailImg: document.getElementById('videoThumbnailImg'),
+                videoTitle: document.getElementById('videoTitle'),
+                videoAuthor: document.getElementById('videoAuthor'),
+                videoMusic: document.getElementById('videoMusic'),
+                videoDuration: document.getElementById('videoDuration'),
+                videoViews: document.getElementById('videoViews'),
+                videoLikes: document.getElementById('videoLikes'),
+                videoComments: document.getElementById('videoComments'),
+                videoShares: document.getElementById('videoShares')
+            };
+
+            if (elements.videoThumbnailImg && videoData.thumbnail) {
+                elements.videoThumbnailImg.src = videoData.thumbnail;
+                elements.videoThumbnailImg.alt = videoData.title || 'Video Thumbnail';
+            }
+
+            if (elements.videoTitle) {
+                elements.videoTitle.textContent = videoData.title || 'عنوان الفيديو';
+            }
+
+            if (elements.videoAuthor) {
+                elements.videoAuthor.textContent = `@${videoData.author || 'unknown'}`;
+            }
+
+            if (elements.videoMusic) {
+                elements.videoMusic.textContent = `🎵 ${videoData.music || 'موسيقى أصلية'}`;
+            }
+
+            // Update stats
+            const stats = [
+                { element: elements.videoDuration, value: videoData.duration || '0:00' },
+                { element: elements.videoViews, value: formatNumber(videoData.views || 0) },
+                { element: elements.videoLikes, value: formatNumber(videoData.likes || 0) },
+                { element: elements.videoComments, value: formatNumber(videoData.comments || 0) },
+                { element: elements.videoShares, value: formatNumber(videoData.shares || 0) }
+            ];
+
+            stats.forEach(stat => {
+                if (stat.element) {
+                    const valueElement = stat.element.querySelector('.stat-value');
+                    if (valueElement) {
+                        valueElement.textContent = stat.value;
+                    }
+                }
+            });
+
+            // Show preview with animation
+            videoPreview.style.display = 'block';
+            videoPreview.style.opacity = '0';
+            videoPreview.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                videoPreview.style.transition = 'all 0.4s ease';
+                videoPreview.style.opacity = '1';
+                videoPreview.style.transform = 'translateY(0)';
+            }, 10);
+        }
+
+        // Hide video preview
+        function hideVideoPreview() {
+            const videoPreview = document.getElementById('videoPreview');
+            if (videoPreview) {
+                videoPreview.style.display = 'none';
+            }
+        }
+
+        // Format numbers
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        // Demo functions
+        function testVideoPreview() {
+            const testData = {
+                title: "فيديو تجريبي رائع من تيك توك",
+                author: "testuser",
+                thumbnail: "https://via.placeholder.com/300x400/ff6b6b/ffffff?text=TikTok+Video",
+                music: "الموسيقى الأصلية - testuser",
+                duration: "0:15",
+                views: 125000,
+                likes: 8500,
+                comments: 234,
+                shares: 89
+            };
+            showVideoPreview(testData);
+        }
+
+        function testSuccessMessage() {
+            showSuccess('تم تحميل الفيديو بنجاح! 🎉');
+        }
+
+        function testErrorMessage() {
+            showError('حدث خطأ في التحميل. حاول مرة أخرى.');
+        }
+
+        function clearAll() {
+            hideMessages();
+            hideVideoPreview();
+            videoUrlInput.value = '';
+            handleUrlInput();
+        }
+    </script>
+</body>
+</html>

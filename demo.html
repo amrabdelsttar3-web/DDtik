@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ddtik - تحميل فيديوهات تيك توك بدون علامة مائية</title>
+    <meta name="description" content="تحميل فيديوهات تيك توك بدون علامة مائية بسهولة وسرعة - ddtik">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <h1>ddtik</h1>
+                <p class="tagline">تحميل فيديوهات تيك توك بدون علامة مائية</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="download-section">
+                <div class="input-container">
+                    <input 
+                        type="url" 
+                        id="videoUrl" 
+                        placeholder="الصق رابط فيديو تيك توك هنا"
+                        class="url-input"
+                        autocomplete="off"
+                    >
+                    <button id="downloadBtn" class="download-btn" disabled>
+                        <span class="btn-text">تحميل</span>
+                        <div class="loading-spinner" style="display: none;"></div>
+                    </button>
+                </div>
+                
+                <!-- Error Message -->
+                <div id="errorMessage" class="error-message" style="display: none;">
+                    <span class="error-icon">⚠️</span>
+                    <span class="error-text"></span>
+                </div>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="success-message" style="display: none;">
+                    <span class="success-icon">✅</span>
+                    <span class="success-text">تم التحميل بنجاح!</span>
+                </div>
+
+                <!-- Video Preview -->
+                <div id="videoPreview" class="video-preview" style="display: none;">
+                    <div class="preview-container">
+                        <img id="videoThumbnail" class="video-thumbnail" alt="معاينة الفيديو">
+                        <div class="video-info">
+                            <h3 id="videoTitle" class="video-title"></h3>
+                            <p id="videoAuthor" class="video-author"></p>
+                        </div>
+                        <button id="downloadVideoBtn" class="download-video-btn">
+                            تحميل بدون علامة مائية
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div id="progressContainer" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                    <span id="progressText" class="progress-text">جاري التحميل...</span>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="instructions">
+                <h2>كيفية الاستخدام</h2>
+                <ol>
+                    <li>انسخ رابط فيديو تيك توك من التطبيق أو الموقع</li>
+                    <li>الصق الرابط في المربع أعلاه</li>
+                    <li>اضغط على زر "تحميل"</li>
+                    <li>انتظر حتى يتم تحميل الفيديو بدون علامة مائية</li>
+                </ol>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 ddtik - جميع الحقوق محفوظة</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const videoUrlInput = document.getElementById('videoUrl');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const videoPreview = document.getElementById('videoPreview');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        // State management
+        let isProcessing = false;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+        });
+
+        // Event Listeners
+        function initializeEventListeners() {
+            videoUrlInput.addEventListener('input', handleUrlInput);
+            videoUrlInput.addEventListener('paste', handleUrlPaste);
+            downloadBtn.addEventListener('click', handleDownload);
+            
+            videoUrlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !downloadBtn.disabled) {
+                    handleDownload();
+                }
+            });
+        }
+
+        // Handle URL input changes
+        function handleUrlInput() {
+            const url = videoUrlInput.value.trim();
+            hideMessages();
+            
+            if (url) {
+                if (isValidTikTokUrl(url)) {
+                    enableDownloadButton();
+                } else {
+                    disableDownloadButton();
+                    if (url.length > 10) {
+                        showError('الرابط غير صالح، يرجى التأكد من أنه رابط فيديو تيك توك');
+                    }
+                }
+            } else {
+                disableDownloadButton();
+                hideVideoPreview();
+            }
+        }
+
+        // Handle URL paste
+        function handleUrlPaste(e) {
+            setTimeout(() => {
+                handleUrlInput();
+            }, 100);
+        }
+
+        // Validate TikTok URL
+        function isValidTikTokUrl(url) {
+            const tiktokPatterns = [
+                /^https?:\/\/(www\.)?tiktok\.com\/@[\w.-]+\/video\/\d+/,
+                /^https?:\/\/(vm|vt)\.tiktok\.com\/[\w\d]+/,
+                /^https?:\/\/m\.tiktok\.com\/v\/\d+/
+            ];
+            
+            return tiktokPatterns.some(pattern => pattern.test(url));
+        }
+
+        // Enable download button
+        function enableDownloadButton() {
+            downloadBtn.disabled = false;
+            downloadBtn.querySelector('.btn-text').textContent = 'تحميل';
+        }
+
+        // Disable download button
+        function disableDownloadButton() {
+            downloadBtn.disabled = true;
+            downloadBtn.querySelector('.btn-text').textContent = 'تحميل';
+        }
+
+        // Handle download process (Demo version)
+        async function handleDownload() {
+            if (isProcessing) return;
+            
+            const url = videoUrlInput.value.trim();
+            
+            if (!isValidTikTokUrl(url)) {
+                showError('الرابط غير صالح، يرجى التأكد من أنه رابط فيديو تيك توك');
+                return;
+            }
+            
+            try {
+                isProcessing = true;
+                showLoading();
+                hideMessages();
+                hideVideoPreview();
+                
+                // Simulate API call delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Show demo video preview
+                const demoVideoData = {
+                    title: 'فيديو تيك توك تجريبي',
+                    author: '@demo_user',
+                    thumbnail: 'https://via.placeholder.com/300x400/3b82f6/ffffff?text=TikTok+Demo+Video',
+                    downloadUrl: '#demo'
+                };
+                
+                showVideoPreview(demoVideoData);
+                
+            } catch (error) {
+                console.error('Download error:', error);
+                showError('عذراً، هذا إصدار تجريبي. يرجى تثبيت Node.js وتشغيل الخادم للحصول على الوظائف الكاملة');
+            } finally {
+                isProcessing = false;
+                hideLoading();
+            }
+        }
+
+        // Show video preview
+        function showVideoPreview(videoData) {
+            const thumbnail = document.getElementById('videoThumbnail');
+            const title = document.getElementById('videoTitle');
+            const author = document.getElementById('videoAuthor');
+            const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+            
+            thumbnail.src = videoData.thumbnail;
+            title.textContent = videoData.title;
+            author.textContent = videoData.author;
+            
+            const newDownloadBtn = downloadVideoBtn.cloneNode(true);
+            downloadVideoBtn.parentNode.replaceChild(newDownloadBtn, downloadVideoBtn);
+            
+            newDownloadBtn.addEventListener('click', () => {
+                downloadVideo(videoData.downloadUrl);
+            });
+            
+            videoPreview.style.display = 'block';
+            videoPreview.classList.add('fade-in');
+        }
+
+        // Download video file (Demo)
+        async function downloadVideo(downloadUrl) {
+            try {
+                showProgress();
+                
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 90) progress = 90;
+                    updateProgress(progress);
+                }, 200);
+                
+                setTimeout(() => {
+                    clearInterval(progressInterval);
+                    updateProgress(100);
+                    
+                    setTimeout(() => {
+                        hideProgress();
+                        showSuccess('تم التحميل بنجاح! (إصدار تجريبي)');
+                    }, 500);
+                }, 3000);
+                
+            } catch (error) {
+                hideProgress();
+                showError('فشل في تحميل الفيديو، حاول مرة أخرى');
+            }
+        }
+
+        // Show loading state
+        function showLoading() {
+            downloadBtn.querySelector('.btn-text').style.display = 'none';
+            downloadBtn.querySelector('.loading-spinner').style.display = 'block';
+            downloadBtn.disabled = true;
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            downloadBtn.querySelector('.btn-text').style.display = 'block';
+            downloadBtn.querySelector('.loading-spinner').style.display = 'none';
+            downloadBtn.disabled = false;
+        }
+
+        // Show progress
+        function showProgress() {
+            progressContainer.style.display = 'block';
+            updateProgress(0);
+        }
+
+        // Update progress
+        function updateProgress(percent) {
+            progressFill.style.width = percent + '%';
+            progressText.textContent = `جاري التحميل... ${Math.round(percent)}%`;
+        }
+
+        // Hide progress
+        function hideProgress() {
+            progressContainer.style.display = 'none';
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.querySelector('.error-text').textContent = message;
+            errorMessage.style.display = 'flex';
+            errorMessage.classList.add('fade-in');
+            
+            setTimeout(() => {
+                hideMessages();
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            successMessage.querySelector('.success-text').textContent = message;
+            successMessage.style.display = 'flex';
+            successMessage.classList.add('fade-in');
+            
+            setTimeout(() => {
+                hideMessages();
+            }, 3000);
+        }
+
+        // Hide all messages
+        function hideMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            errorMessage.classList.remove('fade-in');
+            successMessage.classList.remove('fade-in');
+        }
+
+        // Hide video preview
+        function hideVideoPreview() {
+            videoPreview.style.display = 'none';
+            videoPreview.classList.remove('fade-in');
+        }
+    </script>
+</body>
+</html>
