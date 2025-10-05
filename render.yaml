@@ -1,0 +1,13 @@
+﻿services:
+  - type: web
+    name: ddtik-server
+    env: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: RAPIDAPI_KEY
+        sync: false
+      - key: RAPIDAPI_HOST
+        value: tiktok-video-no-watermark2.p.rapidapi.com

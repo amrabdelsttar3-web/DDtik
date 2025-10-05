@@ -1,6 +1,6 @@
-﻿// Global variables
+// Global variables
 let isDownloading = false;
-let videoUrlInput, downloadBtn, messageContainer, successMessage, errorMessage;
+let videoUrlInput, downloadBtn, pasteBtn, messageContainer, successMessage, errorMessage;
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function initializeElements() {
     videoUrlInput = document.getElementById('videoUrl');
     downloadBtn = document.getElementById('downloadBtn');
+    pasteBtn = document.getElementById('pasteBtn');
     messageContainer = document.getElementById('messageContainer');
     successMessage = document.getElementById('successMessage');
     errorMessage = document.getElementById('errorMessage');
@@ -37,6 +38,10 @@ function setupEventListeners() {
 
     if (downloadBtn) {
         downloadBtn.addEventListener('click', handleDownload);
+    }
+
+    if (pasteBtn) {
+        pasteBtn.addEventListener('click', handlePasteClick);
     }
 }
 
@@ -63,7 +68,7 @@ function handleUrlInput() {
     downloadBtn.disabled = !isValid || isDownloading;
 
     if (url && !isValid) {
-        showError('يرجى إدخال رابط TikTok صالح');
+        showError('Please enter a valid TikTok link');
     } else {
         hideMessages();
     }
@@ -74,7 +79,7 @@ function handlePaste(e) {
     setTimeout(() => {
         handleUrlInput();
         if (videoUrlInput && videoUrlInput.value.trim() && isValidTikTokUrl(videoUrlInput.value.trim())) {
-            showSuccess('تم اكتشاف رابط TikTok صالح!');
+            showSuccess('Valid TikTok link detected!');
         }
     }, 100);
 }
@@ -86,13 +91,30 @@ function handleKeyPress(e) {
     }
 }
 
+// Handle paste button click
+async function handlePasteClick() {
+    try {
+        const text = await navigator.clipboard.readText();
+        if (text && videoUrlInput) {
+            videoUrlInput.value = text;
+            handleUrlInput();
+            if (isValidTikTokUrl(text.trim())) {
+                showSuccess('Valid TikTok link detected!');
+            }
+        }
+    } catch (err) {
+        console.error('Failed to read clipboard:', err);
+        showError('Unable to paste from clipboard. Please paste manually.');
+    }
+}
+
 // Handle download
 async function handleDownload() {
     if (isDownloading || !videoUrlInput || !downloadBtn) return;
 
     const url = videoUrlInput.value.trim();
     if (!isValidTikTokUrl(url)) {
-        showError('يرجى إدخال رابط TikTok صالح');
+        showError('Please enter a valid TikTok link');
         return;
     }
 
@@ -117,7 +139,7 @@ async function handleDownload() {
         const result = await getVideoInfo(url);
 
         if (result.success) {
-            showSuccess('تم استخراج الفيديو بنجاح!');
+            showSuccess('Video extracted successfully!');
             
             // Show video preview with all data
             showVideoPreview(result.data);
@@ -125,14 +147,14 @@ async function handleDownload() {
             // Start download
             await downloadVideo(result.data.downloadUrl, result.data.title || 'tiktok-video');
             
-            showSuccess('تم تحميل الفيديو بنجاح! ');
+            showSuccess('Video downloaded successfully!');
         } else {
-            throw new Error(result.error || 'فشل في استخراج الفيديو');
+            throw new Error(result.error || 'Failed to extract video');
         }
 
     } catch (error) {
         console.error('Download error:', error);
-        showError(error.message || 'حدث خطأ أثناء التحميل. حاول مرة أخرى.');
+        showError(error.message || 'An error occurred during download. Please try again.');
     } finally {
         // Reset button state
         isDownloading = false;
@@ -146,87 +168,164 @@ async function handleDownload() {
     }
 }
 
-// Get video information from Node.js backend
+// Get video information using RapidAPI
 async function getVideoInfo(url) {
     try {
-        // Determine API endpoint
-        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        const apiUrl = isLocal ? 
-            `http://localhost:3000/api/download-tiktok?url=${encodeURIComponent(url)}` : 
-            `/api/download-tiktok?url=${encodeURIComponent(url)}`;
-
-        console.log('Calling API:', apiUrl);
-
-        const response = await fetch(apiUrl, {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            }
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`خطأ في الخادم (${response.status}): ${errorText}`);
-        }
-
-        const result = await response.json();
-
-        if (result.success) {
-            return {
-                success: true,
-                data: {
-                    title: result.videoInfo?.title || 'TikTok Video',
-                    author: result.videoInfo?.author || 'Unknown',
-                    thumbnail: result.videoInfo?.thumbnail || null,
-                    duration: result.videoInfo?.duration || null,
-                    downloadUrl: result.downloadUrl
-                }
-            };
-        } else {
-            throw new Error(result.error || 'فشل في استخراج الفيديو');
-        }
-
-    } catch (error) {
-        console.error('API Error:', error);
+        // API configuration
+        const RAPIDAPI_KEY = '1dffc86189mshc0e005f596cd8ccp1a8520jsnd1dbe6fd8374';
+        const RAPIDAPI_HOST = 'tiktok-video-no-watermark2.p.rapidapi.com';
         
-        // Handle specific error types
-        if (error.message.includes('Failed to fetch')) {
-            throw new Error('فشل في الاتصال بالخادم. تأكد من تشغيل الخادم.');
-        } else if (error.message.includes('429')) {
-            throw new Error('تم تجاوز حد الطلبات. حاول مرة أخرى بعد قليل.');
-        } else if (error.message.includes('401') || error.message.includes('403')) {
-            throw new Error('خطأ في التصريح. تحقق من إعدادات API.');
+        // Check if running locally or on Netlify
+        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        
+        if (isLocal) {
+            // For local testing, use direct API call
+            const apiUrl = `https://${RAPIDAPI_HOST}/`;
+            
+            const response = await fetch(apiUrl + '?' + new URLSearchParams({
+                url: url,
+                hd: '1'
+            }), {
+                method: 'GET',
+                headers: {
+                    'X-RapidAPI-Key': RAPIDAPI_KEY,
+                    'X-RapidAPI-Host': RAPIDAPI_HOST
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data && (data.data || data.hdplay || data.play)) {
+                const videoData = data.data || data;
+                const downloadUrl = videoData.hdplay || videoData.play || videoData.wmplay || 
+                                  videoData.video?.no_watermark || videoData.video?.play || 
+                                  videoData.video?.download_url;
+                
+                return {
+                    success: true,
+                    data: {
+                        title: videoData.title || 'TikTok Video',
+                        author: `@${videoData.author?.unique_id || videoData.author?.nickname || 'unknown'}`,
+                        description: videoData.desc || videoData.title || '',
+                        thumbnail: videoData.cover || videoData.origin_cover || videoData.video?.cover || null,
+                        downloadUrl: downloadUrl,
+                        duration: videoData.duration || null,
+                        views: videoData.play_count || null,
+                        likes: videoData.digg_count || null
+                    }
+                };
+            } else {
+                throw new Error('لم يتم العثور على بيانات الفيديو');
+            }
         } else {
-            throw error;
+            // For production, use Netlify function
+            const response = await fetch(`/.netlify/functions/download-tiktok?url=${encodeURIComponent(url)}`);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                return {
+                    success: true,
+                    data: {
+                        title: result.videoInfo?.title || 'TikTok Video',
+                        author: result.videoInfo?.author || 'Unknown',
+                        description: result.videoInfo?.title || '',
+                        thumbnail: result.videoInfo?.thumbnail || null,
+                        downloadUrl: result.downloadUrl,
+                        duration: result.videoInfo?.duration || null,
+                        views: null,
+                        likes: null
+                    }
+                };
+            } else {
+                throw new Error(result.error || 'فشل في استخراج الفيديو');
+            }
         }
+        
+    } catch (error) {
+        console.error('Error getting video info:', error);
+        return {
+            success: false,
+            error: error.message || 'حدث خطأ أثناء استخراج معلومات الفيديو'
+        };
     }
 }
 
-// Download video file
-async function downloadVideo(downloadUrl, filename = 'tiktok-video') {
+// Download video function
+async function downloadVideo(downloadUrl, title = 'tiktok-video') {
     try {
-        // Create download link
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = `${filename}.mp4`;
-        link.target = '_blank';
+        if (!downloadUrl || downloadUrl === "#") {
+            throw new Error('رابط التحميل غير متوفر');
+        }
         
-        // Add to DOM temporarily
-        document.body.appendChild(link);
+        // Clean the title for filename
+        const cleanTitle = title.replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, '_');
         
-        // Trigger download
-        link.click();
-        
-        // Clean up
-        document.body.removeChild(link);
-        
-        // Add visual feedback
-        addClickEffect(downloadBtn);
+        // Check if it's a direct video URL or needs to be fetched
+        if (downloadUrl.startsWith('http')) {
+            try {
+                // Try to download directly
+                const response = await fetch(downloadUrl, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${cleanTitle}.mp4`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                    
+                    showSuccess('تم تحميل الفيديو بنجاح!');
+                } else {
+                    // If direct download fails, try opening in new tab
+                    const a = document.createElement('a');
+                    a.href = downloadUrl;
+                    a.download = `${cleanTitle}.mp4`;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    
+                    showSuccess('تم فتح رابط التحميل في نافذة جديدة');
+                }
+            } catch (fetchError) {
+                console.warn('Direct download failed, trying alternative method:', fetchError);
+                
+                // Fallback: open in new tab
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = `${cleanTitle}.mp4`;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                showSuccess('تم فتح رابط التحميل في نافذة جديدة');
+            }
+        } else {
+            throw new Error('رابط التحميل غير صحيح');
+        }
         
     } catch (error) {
         console.error('Download error:', error);
-        throw new Error('فشل في تحميل الفيديو');
+        showError(error.message || 'فشل في تحميل الفيديو');
     }
 }
 
@@ -400,7 +499,7 @@ function showVideoPreview(videoData) {
         thumbnail.alt = videoData.title || 'Video Preview';
     }
     
-    if (title) title.textContent = videoData.title || 'فيديو تيك توك';
+    if (title) title.textContent = videoData.title || 'TikTok Video';
     if (author) author.textContent = videoData.author || '@username';
     if (music) music.textContent = videoData.music ? `🎵 ${videoData.music}` : '';
     
@@ -448,9 +547,46 @@ function hideVideoPreview() {
 
 // Network status handling
 window.addEventListener('online', () => {
-    showSuccess('تم استعادة الاتصال!');
+    showSuccess('Connection restored!');
 });
 
 window.addEventListener('offline', () => {
-    showError('لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة.');
+    showError('No internet connection. Please check your network.');
 });
+
+// FAQ functionality
+function initializeFAQ() {
+    const faqItems = document.querySelectorAll('.faq-item');
+    
+    faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        const answer = item.querySelector('.faq-answer');
+        
+        if (question && answer) {
+            question.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                // Close all other FAQ items
+                faqItems.forEach(otherItem => {
+                    if (otherItem !== item) {
+                        otherItem.classList.remove('active');
+                    }
+                });
+                
+                // Toggle current item
+                if (isActive) {
+                    item.classList.remove('active');
+                } else {
+                    item.classList.add('active');
+                }
+            });
+        }
+    });
+}
+
+// Initialize FAQ when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFAQ();
+});
+
+

@@ -1,4 +1,4 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
@@ -44,7 +44,7 @@ app.use(async (req, res, next) => {
     } catch (rejRes) {
         res.status(429).json({
             success: false,
-            message: 'تم تجاوز الحد المسموح من الطلبات، يرجى المحاولة لاحقاً'
+            message: 'طھظ… طھط¬ط§ظˆط² ط§ظ„ط­ط¯ ط§ظ„ظ…ط³ظ…ظˆط­ ظ…ظ† ط§ظ„ط·ظ„ط¨ط§طھطŒ ظٹط±ط¬ظ‰ ط§ظ„ظ…ط­ط§ظˆظ„ط© ظ„ط§ط­ظ‚ط§ظ‹'
         });
     }
 });
@@ -62,7 +62,7 @@ app.post('/api/video-info', async (req, res) => {
         if (!url || !isValidTikTokUrl(url)) {
             return res.status(400).json({
                 success: false,
-                message: 'رابط تيك توك غير صالح'
+                message: 'ط±ط§ط¨ط· طھظٹظƒ طھظˆظƒ ط؛ظٹط± طµط§ظ„ط­'
             });
         }
 
@@ -82,7 +82,7 @@ app.post('/api/video-info', async (req, res) => {
         if (!videoData) {
             return res.status(404).json({
                 success: false,
-                message: 'لم يتم العثور على الفيديو أو أنه غير متاح'
+                message: 'ظ„ظ… ظٹطھظ… ط§ظ„ط¹ط«ظˆط± ط¹ظ„ظ‰ ط§ظ„ظپظٹط¯ظٹظˆ ط£ظˆ ط£ظ†ظ‡ ط؛ظٹط± ظ…طھط§ط­'
             });
         }
 
@@ -95,7 +95,7 @@ app.post('/api/video-info', async (req, res) => {
         console.error('Error extracting TikTok data:', error);
         res.status(500).json({
             success: false,
-            message: 'حدث خطأ في استخراج بيانات الفيديو'
+            message: 'ط­ط¯ط« ط®ط·ط£ ظپظٹ ط§ط³طھط®ط±ط§ط¬ ط¨ظٹط§ظ†ط§طھ ط§ظ„ظپظٹط¯ظٹظˆ'
         });
     }
 });
@@ -122,7 +122,7 @@ async function getRapidApiVideoData(url) {
             const data = response.data.data;
             
             return {
-                title: data.title || 'فيديو تيك توك',
+                title: data.title || 'ظپظٹط¯ظٹظˆ طھظٹظƒ طھظˆظƒ',
                 author: `@${data.author?.unique_id || data.author?.nickname || 'username'}`,
                 thumbnail: data.cover || data.origin_cover,
                 downloadUrl: data.hdplay || data.play || data.wmplay,
@@ -131,7 +131,7 @@ async function getRapidApiVideoData(url) {
                 likes: formatViews(data.digg_count),
                 comments: formatViews(data.comment_count),
                 shares: formatViews(data.share_count),
-                music: data.music_info?.title || 'موسيقى أصلية'
+                music: data.music_info?.title || 'ظ…ظˆط³ظٹظ‚ظ‰ ط£طµظ„ظٹط©'
             };
         }
 
@@ -154,7 +154,7 @@ app.get('/api/download/:videoId', async (req, res) => {
         
         res.json({
             success: true,
-            message: 'تم إنشاء رابط التحميل بنجاح',
+            message: 'طھظ… ط¥ظ†ط´ط§ط، ط±ط§ط¨ط· ط§ظ„طھط­ظ…ظٹظ„ ط¨ظ†ط¬ط§ط­',
             downloadUrl: `https://example.com/download/${videoId}`
         });
 
@@ -162,7 +162,7 @@ app.get('/api/download/:videoId', async (req, res) => {
         console.error('Error generating download link:', error);
         res.status(500).json({
             success: false,
-            message: 'فشل في إنشاء رابط التحميل'
+            message: 'ظپط´ظ„ ظپظٹ ط¥ظ†ط´ط§ط، ط±ط§ط¨ط· ط§ظ„طھط­ظ…ظٹظ„'
         });
     }
 });
@@ -230,7 +230,7 @@ async function extractTikTokData(url) {
         
         // Return mock data for demo purposes
         return {
-            title: 'فيديو تيك توك',
+            title: 'ظپظٹط¯ظٹظˆ طھظٹظƒ طھظˆظƒ',
             author: '@username',
             thumbnail: 'https://via.placeholder.com/300x400/3b82f6/ffffff?text=TikTok+Video',
             downloadUrl: '/api/download/demo123',
@@ -248,7 +248,7 @@ function extractVideoInfo(data) {
         if (!videoDetail) return null;
 
         return {
-            title: videoDetail.desc || 'فيديو تيك توك',
+            title: videoDetail.desc || 'ظپظٹط¯ظٹظˆ طھظٹظƒ طھظˆظƒ',
             author: `@${videoDetail.author?.uniqueId || 'username'}`,
             thumbnail: videoDetail.video?.cover || videoDetail.video?.dynamicCover,
             downloadUrl: videoDetail.video?.downloadAddr || videoDetail.video?.playAddr,
@@ -265,7 +265,7 @@ function extractVideoInfo(data) {
 function extractFromMetaTags($) {
     const title = $('meta[property="og:title"]').attr('content') || 
                   $('meta[name="twitter:title"]').attr('content') || 
-                  'فيديو تيك توك';
+                  'ظپظٹط¯ظٹظˆ طھظٹظƒ طھظˆظƒ';
     
     const thumbnail = $('meta[property="og:image"]').attr('content') || 
                       $('meta[name="twitter:image"]').attr('content');
@@ -321,11 +321,54 @@ function formatViews(count) {
     return count.toString();
 }
 
+// Unified download endpoint (GET)
+app.get('/api/download-tiktok', async (req, res) => {
+  try {
+    const url = req.query.url;
+    if (!url || !isValidTikTokUrl(url)) {
+      return res.status(400).json({ success: false, error: 'رابط تيك توك غير صالح' });
+    }
+
+    const rapidApiData = await getRapidApiVideoData(url);
+    if (rapidApiData && rapidApiData.downloadUrl) {
+      return res.json({
+        success: true,
+        downloadUrl: rapidApiData.downloadUrl,
+        videoInfo: {
+          title: rapidApiData.title,
+          author: rapidApiData.author,
+          thumbnail: rapidApiData.thumbnail,
+          duration: rapidApiData.duration
+        }
+      });
+    }
+
+    const fallbackData = await extractTikTokData(url);
+    if (!fallbackData || !fallbackData.downloadUrl) {
+      return res.status(404).json({ success: false, error: 'لم يتم العثور على رابط التحميل' });
+    }
+
+    return res.json({
+      success: true,
+      downloadUrl: fallbackData.downloadUrl,
+      videoInfo: {
+        title: fallbackData.title,
+        author: fallbackData.author,
+        thumbnail: fallbackData.thumbnail,
+        duration: fallbackData.duration
+      }
+    });
+
+  } catch (error) {
+    console.error('Download endpoint error:', error);
+    return res.status(500).json({ success: false, error: 'حدث خطأ في الخادم' });
+  }
+});
 // Health check endpoint
 app.get('/api/health', (req, res) => {
     res.json({
         success: true,
-        message: 'الخادم يعمل بشكل طبيعي',
+        message: 'ط§ظ„ط®ط§ط¯ظ… ظٹط¹ظ…ظ„ ط¨ط´ظƒظ„ ط·ط¨ظٹط¹ظٹ',
         timestamp: new Date().toISOString()
     });
 });
@@ -335,7 +378,7 @@ app.use((error, req, res, next) => {
     console.error('Server error:', error);
     res.status(500).json({
         success: false,
-        message: 'حدث خطأ في الخادم'
+        message: 'ط­ط¯ط« ط®ط·ط£ ظپظٹ ط§ظ„ط®ط§ط¯ظ…'
     });
 });
 
@@ -343,14 +386,14 @@ app.use((error, req, res, next) => {
 app.use((req, res) => {
     res.status(404).json({
         success: false,
-        message: 'الصفحة غير موجودة'
+        message: 'ط§ظ„طµظپط­ط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©'
     });
 });
 
 // Start server
 app.listen(PORT, () => {
-    console.log(`🚀 ddtik server is running on port ${PORT}`);
-    console.log(`📱 Visit: http://localhost:${PORT}`);
+    console.log(`ًںڑ€ ddtik server is running on port ${PORT}`);
+    console.log(`ًں“± Visit: http://localhost:${PORT}`);
 });
 
 module.exports = app;
